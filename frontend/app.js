@@ -1,3 +1,6 @@
+// TODO: Replace with your actual Render URL for production (e.g., 'https://your-backend-app.onrender.com')
+const API_BASE_URL = 'https://sirrbackend.onrender.com';
+
 // Setup Initial DB structure if it doesn't exist
 if (!localStorage.getItem('sirr_users')) {
   localStorage.setItem('sirr_users', JSON.stringify([

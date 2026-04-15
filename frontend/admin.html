@@ -59,7 +59,7 @@
       const newStatus = selectEl.value;
 
       try {
-         const response = await fetch(`http://localhost:5000/api/complaints/${id}`, {
+         const response = await fetch(`${API_BASE_URL}/api/complaints/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status: newStatus })
@@ -85,7 +85,7 @@
 
       let complaints = [];
       try {
-        const response = await fetch('http://localhost:5000/api/complaints');
+        const response = await fetch(`${API_BASE_URL}/api/complaints`);
         if (!response.ok) throw new Error('API failed to answer');
         complaints = await response.json();
         if (!complaints) complaints = [];
