@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIRR - Smart Infrastructure Repair & Reporting System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="logo">SIRR</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report Issue</a>
+      <a href="track.html">Track Complaint</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-auth">
+      <a href="login.html" id="navLogin" class="btn btn-small" style="display: none;">Login</a>
+      <a href="#" onclick="logout()" id="navLogout" class="btn btn-small" style="display: none;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container landing-container" id="home">
+    <div class="hero-section text-center">
+      <h1 class="hero-title">Smart Infrastructure Repair & Reporting System</h1>
+      <p class="hero-subtitle mb-4">Report issues like potholes, water leaks, and streetlight failures easily</p>
+      <div class="hero-buttons">
+        <a href="report.html" class="btn hero-btn">Report Issue</a>
+        <a href="track.html" class="btn btn-secondary hero-btn">Track Complaint</a>
+      </div>
+    </div>
+
+    <div class="features-section grid mt-4" id="features">
+      <div class="card text-center feature-card">
+        <h3 class="card-header">Easy Reporting</h3>
+        <p class="text-muted">Upload image + description</p>
+      </div>
+      <div class="card text-center feature-card">
+        <h3 class="card-header">Live Tracking</h3>
+        <p class="text-muted">Track complaint status</p>
+      </div>
+      <div class="card text-center feature-card">
+        <h3 class="card-header">Admin Management</h3>
+        <p class="text-muted">Efficient issue resolution</p>
+      </div>
+    </div>
+
+    <div class="cta-section text-center mt-4">
+      <a href="report.html" class="btn cta-btn">Get Started</a>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

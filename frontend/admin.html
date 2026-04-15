@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIRR - Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="logo">SIRR</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="report.html">Report Issue</a>
+      <a href="track.html">Track Complaint</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-auth">
+      <a href="login.html" id="navLogin" class="btn btn-small" style="display: none;">Login</a>
+      <a href="#" onclick="logout()" id="navLogout" class="btn btn-small" style="display: none;">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="grid mb-4">
+      <div class="card" style="text-align: center;">
+        <h3 class="text-muted">Total Issues</h3>
+        <p id="statTotal" style="font-size: 2.5rem; font-weight: 700; color: var(--primary);">0</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <h3 class="text-muted">Pending</h3>
+        <p id="statPending" style="font-size: 2.5rem; font-weight: 700; color: var(--warning);">0</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <h3 class="text-muted">Completed</h3>
+        <p id="statCompleted" style="font-size: 2.5rem; font-weight: 700; color: var(--secondary);">0</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-header">All Reported Issues</h2>
+      
+      <div id="noData" style="text-align: center; color: var(--text-muted); display: none;">
+        No complaints found
+      </div>
+      
+      <div id="complaintsGrid" class="grid" style="grid-template-columns: 1fr; max-width: 800px; margin: 0 auto;">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+
+    window.updateStatus = async function(id) {
+      const selectEl = document.getElementById('status-' + id);
+      if (!selectEl) return;
+      const newStatus = selectEl.value;
+
+      try {
+         const response = await fetch(`http://localhost:5000/api/complaints/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+         });
+         
+         if (response.ok) {
+            renderComplaints();
+         } else {
+            alert('Failed to update status');
+         }
+      } catch (err) {
+         console.error(err);
+         alert('Error connecting to server');
+      }
+    };
+
+    async function renderComplaints() {
+      const grid = document.getElementById('complaintsGrid');
+      const noData = document.getElementById('noData');
+      
+      grid.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading complaints...</div>';
+      noData.style.display = 'none';
+
+      let complaints = [];
+      try {
+        const response = await fetch('http://localhost:5000/api/complaints');
+        if (!response.ok) throw new Error('API failed to answer');
+        complaints = await response.json();
+        if (!complaints) complaints = [];
+      } catch (err) {
+        console.error('Fetch error:', err);
+        alert('Failed to connect to backend and load complaints');
+        grid.innerHTML = '';
+        noData.innerText = 'Failed to load data from backend.';
+        noData.style.display = 'block';
+        return;
+      }
+      
+      // Update stats
+      document.getElementById('statTotal').innerText = complaints.length;
+      document.getElementById('statPending').innerText = complaints.filter(c => c.status === 'Pending').length;
+      document.getElementById('statCompleted').innerText = complaints.filter(c => c.status === 'Completed').length;
+
+      grid.innerHTML = '';
+      
+      if (complaints.length === 0) {
+        noData.style.display = 'block';
+        return;
+      }
+      
+      noData.style.display = 'none';
+      
+      // Sort newest first
+      complaints.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const cId = c.complaintId || c._id;
+        
+        let statusClass = 'status-Pending';
+        if (c.status === 'In Progress') statusClass = 'status-In-Progress';
+        if (c.status === 'Completed') statusClass = 'status-Completed';
+
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <div>
+              <h3 class="card-header" style="margin-bottom: 0.25rem; font-size: 1.1rem;">${c.title || 'Infra Issue'} (ID: ${cId})</h3>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">Reporter: ${c.reporterEmail || 'N/A'} - Category: ${c.category}</div>
+            </div>
+            <span class="status-badge ${statusClass}">${c.status || 'Pending'}</span>
+          </div>
+          <p class="text-muted mb-2"><strong>Location:</strong> ${c.location || 'N/A'}</p>
+          <p style="line-height: 1.5; margin-bottom: 1rem;"><strong>Description:</strong> ${c.description || 'N/A'}</p>
+          ${c.photoData ? `<div style="margin-top: 1rem; border-radius: 8px; overflow: hidden; border: 1px solid var(--card-border);"><img src="${c.photoData}" style="width: 100%; max-height: 250px; object-fit: cover; display: block;" alt="Report Photo"/></div>` : ''}
+          
+          <hr style="border: 0; border-top: 1px solid var(--card-border); margin: 1rem 0;">
+          
+          <div style="display: flex; align-items: center; justify-content: flex-end; gap: 1rem;">
+            <select id="status-${cId}" style="padding: 0.4rem; font-size: 0.85rem; border-radius: 4px; border: 1px solid var(--card-border);">
+              <option value="Pending" style="background:#fff;color:#000;" ${c.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="In Progress" style="background:#fff;color:#000;" ${c.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Completed" style="background:#fff;color:#000;" ${c.status === 'Completed' ? 'selected' : ''}>Completed</option>
+            </select>
+            <button onclick="updateStatus('${cId}')" class="btn btn-small">Update Status</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    renderComplaints();
+  </script>
+</body>
+</html>
